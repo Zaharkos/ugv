@@ -10,7 +10,7 @@ Tests (pan only, tilt held at 0):
   python gimbal_probe.py --robot 10.0.0.1                        (on the Jetson; robot_bridge.py running on the Pi)
   python gimbal_probe.py --robot 10.0.0.1 --acc 50 --out probe_acc50.csv
 
-Results feed track.py --servo-dps / --servo-delay (HANDOVER 25.9 item 3).
+Results feed track.py --servo-dps / --servo-delay.
 """
 import argparse
 import csv

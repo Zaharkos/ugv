@@ -38,7 +38,7 @@ same detector, threads and log format, so the comparison is fair:
       det_ms includes the CLIP time; id_ms logs it separately.
 
 Angles: everything is in gimbal-command degrees (pan right +, tilt up +). The bridge echoes the COMMANDED angle in
-every frame header, but the servo needs ~0.3-0.5 s to get there (and the ESP32 feedback is unusable, HANDOVER 9),
+every frame header, but the servo needs ~0.3-0.5 s to get there (and the ESP32 angle feedback is unusable),
 so V2/V3 estimate the real angle at capture time with a rate-limited servo model (GimbalModel). The target bearing
 is then  real angle at capture + angle of the box centre in the image  -- an absolute direction, which does not
 change when the gimbal moves. V1 keeps the old  commanded angle + error  with settle gating (the baseline).
@@ -115,7 +115,7 @@ ap.add_argument("--settle-dps", type=float, default=200.0, help="V1: + |move| / 
 ap.add_argument("--settle-timeout", type=float, default=1.5)
 # servo model (V2/V3). Measured on the robot 2026-12-09 with gimbal_probe.py (40 deg steps): the image starts moving
 # 0.20-0.25 s after the header echo, mean speed 71-92 deg/s, peak 117-135. The old guesses (200 deg/s, 0.05 s) made the
-# model run ahead of the real camera -> target bearing pushed along the move -> gimbal ran away to +-180 (HANDOVER 26.3).
+# model run ahead of the real camera -> target bearing pushed along the move -> gimbal ran away to +-180 (robot run 2026-12-09).
 ap.add_argument("--servo-dps", type=float, default=90.0, help="gimbal speed, deg/s (measured)")
 ap.add_argument("--servo-delay", type=float, default=0.22, help="s from the header echo to the image moving (measured)")
 # V2/V3 tracker + PID
