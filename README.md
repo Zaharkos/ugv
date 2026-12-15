@@ -8,7 +8,7 @@ detector only knows the class, not which of two similar objects is the target. T
 around the detector and measures what each one adds (V1-V4).
 
 Team: Arsen Botsko, Ivan Zarytskyi, Zakhar Veresniuk (UCU, AI course 2026). Proposal:
-`Proposal_Veresniuk_Botsko_Zarytskyi-1.pdf`.
+[`docs/proposal/proposal.pdf`](docs/proposal/proposal.pdf).
 
 ## Pipeline
 
@@ -30,7 +30,7 @@ flowchart LR
 End-to-end: detector 32 ms on the Jetson GPU (102 ms on a laptop CPU); capture -> command at the Pi 43 ms median,
 53 ms p95.
 
-## Variants (`track.py --variant v1|v2|v3|v4`, all in one script, same detector and log format)
+## Variants (`src/ugv_tracking/track.py --variant v1|v2|v3|v4`, all in one script, same detector and log format)
 
 | Variant | What it adds |
 |---|---|
@@ -88,26 +88,28 @@ version: 61-75% forward, 24-38% turning in place).
 do not make YOLO-World or CLIP pick the described person -- the prompt describing the *other* man picks the target as
 often (75 vs 74%); they only lower all scores (recall 100 -> 71%). Recommended: "a person" + V4's image template.
 
-Method details and limits: `eval/README.md`.
+Method details and limits: [`results/experiments.md`](results/experiments.md).
 
 ## Repository
 
 | File | Runs on | Purpose |
 |---|---|---|
-| `robot_bridge.py` | Pi | camera stream with capture timestamps, command forwarding to the ESP32, latency log, track speed cap + stop watchdog |
-| `track.py` | Jetson (or laptop) | V1-V4 gimbal tracking, optional `--drive`; `--headless --view-port 5560` for `view.py` |
-| `detector.py` | Jetson / laptop | YOLO-World wrapper (full / tiles / ROI), CLIP crop embeddings and colour check |
-| `tracker.py` | Jetson / laptop | template tracker (normalised correlation, CUDA backend) |
-| `view.py` | laptop | video window + keys for a headless run (SPACE pause, `c` stop + centre, `f` forget the target, `q` quit) |
-| `run_test.sh`, `run_live_set.sh` | Jetson | recorded robot test (track.py + every frame to `rec/<name>/`); V1-V4 in a row |
-| `record.py`, `run_seq.sh` | laptop | recording of the S1-S6 sequences (V1 tracking + every frame) |
-| `replay_bridge.py` | any | fake bridge: replay a recording (`--orig` = recorded gimbal angles), or `--sim` gimbal simulator (`--motion`, `--hide`, `--swap`) |
-| `gimbal_probe.py` | Jetson | measures the real servo delay / speed from the image |
-| `calibrate.py`, `calib.npz` | laptop | checkerboard calibration (fx ~ 273 px, HFOV ~ 100 deg) |
-| `laptop_v1.py`, `laptop_approach.py` | laptop | first versions: V1 baseline and search-and-approach mode (midterm) |
-| `eval/` | any | ground truth, detector benchmark, metrics, simulator sweep (`sim_track.py`), test scoring (`score_track.py`), replay evaluation (`replay_eval.sh`), prompt study |
-| `tools/` | Jetson | detector and tracker benchmarks |
-| `runs/` | -- | robot run logs and simulator results |
+| `src/ugv_tracking/robot_bridge.py` | Pi | camera stream with capture timestamps, command forwarding to the ESP32, latency log, track speed cap + stop watchdog |
+| `src/ugv_tracking/track.py` | Jetson (or laptop) | V1-V4 gimbal tracking, optional `--drive`; `--headless --view-port 5560` for `app/view.py` |
+| `src/ugv_tracking/detector.py` | Jetson / laptop | YOLO-World wrapper (full / tiles / ROI), CLIP crop embeddings and colour check |
+| `src/ugv_tracking/tracker.py` | Jetson / laptop | template tracker (normalised correlation, CUDA backend) |
+| `app/view.py` | laptop | video window + keys for a headless run (SPACE pause, `c` stop + centre, `f` forget the target, `q` quit) |
+| `scripts/run_test.sh`, `scripts/run_live_set.sh` | Jetson | recorded robot test (track.py + every frame to `rec/<name>/`); V1-V4 in a row |
+| `scripts/record.py`, `scripts/run_seq.sh` | laptop | recording of the S1-S6 sequences (V1 tracking + every frame) |
+| `src/ugv_tracking/replay_bridge.py` | any | fake bridge: replay a recording (`--orig` = recorded gimbal angles), or `--sim` gimbal simulator (`--motion`, `--hide`, `--swap`) |
+| `scripts/gimbal_probe.py` | Jetson | measures the real servo delay / speed from the image |
+| `scripts/calibrate.py`, `config/calib.npz` | laptop | checkerboard calibration (fx ~ 273 px, HFOV ~ 100 deg) |
+| `src/ugv_tracking/laptop_v1.py`, `laptop_approach.py` | laptop | first versions: V1 baseline and search-and-approach mode (midterm) |
+| `scripts/eval/` | any | ground truth, detector benchmark, metrics, simulator sweep (`sim_track.py`), test scoring (`score_track.py`), replay evaluation (`replay_eval.sh`), prompt study |
+| `scripts/bench/` | Jetson | detector and tracker benchmarks |
+| `data/annotations/` | -- | ground-truth labels |
+| `results/` | -- | experiment log (`experiments.md`), detector outputs, metrics json, robot run logs and simulator results (`runs/`) |
+| `docs/proposal/` | -- | project proposal |
 
 ## Quick start
 
@@ -118,17 +120,17 @@ nohup ~/ugv_rpi/ugv-env/bin/python ~/robot_bridge.py --serial /dev/ttyAMA0 > ~/b
 ```
 On the Jetson (venv from `requirements-jetson.txt`, weights `yolov8s-worldv2.pt` and CLIP ViT-B/32 in `weights/clip/`):
 ```
-venv/bin/python track.py --robot 10.0.0.1 --variant v4 --prompt "a person" --headless --view-port 5560
-venv/bin/python track.py --robot 10.0.0.1 --variant v4 --prompt "a person" --headless --view-port 5560 --drive
+venv/bin/python src/ugv_tracking/track.py --robot 10.0.0.1 --variant v4 --prompt "a person" --headless --view-port 5560
+venv/bin/python src/ugv_tracking/track.py --robot 10.0.0.1 --variant v4 --prompt "a person" --headless --view-port 5560 --drive
 ```
-On the laptop: `python view.py --host <jetson address>`.
+On the laptop: `python app/view.py --host <jetson address>`. All commands run from the repo root.
 
 Without the robot:
 ```
-python replay_bridge.py --seq rec/walk_03 --orig --fps 20 &
-python track.py --robot 127.0.0.1 --variant v4 --prompt "a person" --start-paused --duration 30
-python replay_bridge.py --seq rec/S1_seq04 --sim --world-pan 20 --hide 40:45 &      # simulated gimbal
-python track.py --robot 127.0.0.1 --variant v3 --prompt "a person" --duration 40
+python src/ugv_tracking/replay_bridge.py --seq rec/walk_03 --orig --fps 20 &
+python src/ugv_tracking/track.py --robot 127.0.0.1 --variant v4 --prompt "a person" --start-paused --duration 30
+python src/ugv_tracking/replay_bridge.py --seq rec/S1_seq04 --sim --world-pan 20 --hide 40:45 &      # simulated gimbal
+python src/ugv_tracking/track.py --robot 127.0.0.1 --variant v3 --prompt "a person" --duration 40
 ```
 
 Recordings (`rec/`, every camera frame) are not in git; they are on the team Google Drive and on the Jetson.
