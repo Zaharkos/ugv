@@ -1,6 +1,7 @@
 *.pt
 weights/
 rec/
+# new run logs; the ones committed under results/runs/ were added with git add -f
 runs/
 *.csv
 view.jpg
@@ -10,7 +11,7 @@ __pycache__/
 rec
 rec-*/
 venv/
-eval/sheets/
-eval/chair_sheets/
-eval/*.log
+data/interim/*
+!data/interim/.gitkeep
+scripts/eval/*.log
 .DS_Store

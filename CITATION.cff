@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this project, please cite it as below."
+title: "Text-guided target tracking with a pan-tilt camera under slow open-vocabulary detection"
+type: software
+license: MIT
+repository-code: "https://github.com/ivan-in-a-nutshell/ugv"
+authors:
+  - family-names: "Botsko"
+    given-names: "Arsen"
+  - family-names: "Zarytskyi"
+    given-names: "Ivan"
+  - family-names: "Veresniuk"
+    given-names: "Zakhar"
